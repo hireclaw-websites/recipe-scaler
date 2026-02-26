@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecipeScaler - Kitchen Recipe Converter</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <span class="logo-icon">🍳</span>
+                <h1>RecipeScaler</h1>
+            </div>
+            <p class="tagline">Scale, convert & save your favorite recipes</p>
+        </header>
+
+        <main>
+            <!-- Recipe Input Section -->
+            <section class="input-section">
+                <div class="section-header">
+                    <span class="icon">📝</span>
+                    <h2>Your Recipe</h2>
+                </div>
+                <textarea id="recipeInput" placeholder="Paste your recipe here...
+
+Example:
+2 cups all-purpose flour
+1 tsp baking powder
+3 eggs
+1/2 cup butter, softened
+1 cup sugar
+
+Or paste full recipe with instructions!"></textarea>
+                <div class="input-actions">
+                    <button id="clearBtn" class="btn-secondary">Clear</button>
+                    <button id="parseBtn" class="btn-primary">Parse Ingredients</button>
+                </div>
+            </section>
+
+            <!-- Scaling Controls -->
+            <section class="scaling-section" id="scalingSection" style="display: none;">
+                <div class="section-header">
+                    <span class="icon">⚖️</span>
+                    <h2>Scaling & Conversion</h2>
+                </div>
+                
+                <div class="controls-grid">
+                    <!-- Quick Scale Buttons -->
+                    <div class="control-group">
+                        <label>Quick Scale</label>
+                        <div class="scale-buttons">
+                            <button class="scale-btn" data-scale="0.5">½×</button>
+                            <button class="scale-btn" data-scale="1">1×</button>
+                            <button class="scale-btn" data-scale="2">2×</button>
+                            <button class="scale-btn" data-scale="3">3×</button>
+                            <button class="scale-btn" data-scale="4">4×</button>
+                        </div>
+                    </div>
+
+                    <!-- Custom Scale -->
+                    <div class="control-group">
+                        <label for="customScale">Custom Scale</label>
+                        <div class="custom-scale-input">
+                            <input type="number" id="customScale" min="0.1" max="20" step="0.1" value="1">
+                            <span>×</span>
+                        </div>
+                    </div>
+
+                    <!-- Serving Size Adjuster -->
+                    <div class="control-group">
+                        <label for="servingSize">Servings</label>
+                        <div class="serving-input">
+                            <input type="number" id="originalServings" min="1" value="4" placeholder="Original">
+                            <span>→</span>
+                            <input type="number" id="targetServings" min="1" value="4" placeholder="Target">
+                        </div>
+                    </div>
+
+                    <!-- Unit Conversion -->
+                    <div class="control-group">
+                        <label>Unit Conversion</label>
+                        <div class="unit-toggle">
+                            <button class="unit-btn active" data-conversion="none">No Change</button>
+                            <button class="unit-btn" data-conversion="metric">→ Metric</button>
+                            <button class="unit-btn" data-conversion="imperial">→ Imperial</button>
+                        </div>
+                    </div>
+
+                    <!-- Temperature Conversion -->
+                    <div class="control-group">
+                        <label>Temperature</label>
+                        <div class="temp-toggle">
+                            <button class="temp-btn active" data-temp="none">No Change</button>
+                            <button class="temp-btn" data-temp="f-to-c">°F → °C</button>
+                            <button class="temp-btn" data-temp="c-to-f">°C → °F</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="section-header">
+                    <span class="icon">✨</span>
+                    <h2>Scaled Recipe</h2>
+                </div>
+                
+                <div class="scale-info" id="scaleInfo">
+                    <span class="scale-badge">1×</span>
+                    <span class="serving-info">4 servings</span>
+                </div>
+
+                <div class="recipe-output" id="recipeOutput"></div>
+                
+                <div class="output-actions">
+                    <button id="copyBtn" class="btn-secondary">📋 Copy to Clipboard</button>
+                    <button id="saveBtn" class="btn-primary">💾 Save Recipe</button>
+                </div>
+            </section>
+
+            <!-- Saved Recipes Section -->
+            <section class="saved-section" id="savedSection">
+                <div class="section-header">
+                    <span class="icon">📚</span>
+                    <h2>Saved Recipes</h2>
+                </div>
+                <div class="saved-list" id="savedList">
+                    <p class="empty-state">No saved recipes yet. Scale and save your first recipe!</p>
+                </div>
+            </section>
+
+            <!-- Common Ingredients Reference -->
+            <section class="reference-section">
+                <div class="section-header">
+                    <span class="icon">📊</span>
+                    <h2>Ingredient Conversions</h2>
+                </div>
+                <div class="reference-tabs">
+                    <button class="ref-tab active" data-tab="dry">Dry Goods</button>
+                    <button class="ref-tab" data-tab="liquid">Liquids</button>
+                    <button class="ref-tab" data-tab="dairy">Dairy</button>
+                    <button class="ref-tab" data-tab="produce">Produce</button>
+                </div>
+                <div class="reference-content" id="referenceContent">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Made with 🍳 for home cooks everywhere</p>
+        </footer>
+    </div>
+
+    <!-- Save Recipe Modal -->
+    <div class="modal" id="saveModal" style="display: none;">
+        <div class="modal-content">
+            <h3>Save Recipe</h3>
+            <input type="text" id="recipeName" placeholder="Recipe name (e.g., Grandma's Cookies)">
+            <div class="modal-actions">
+                <button id="cancelSave" class="btn-secondary">Cancel</button>
+                <button id="confirmSave" class="btn-primary">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
